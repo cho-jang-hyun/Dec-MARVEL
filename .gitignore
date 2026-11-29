@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+
+# training outputs
+model/
+train/
+gifs/
+wandb/
+
+# evaluation outputs
+results/
+record_*.txt
+record_*.csv
+record_*.npy
+record_*.png
