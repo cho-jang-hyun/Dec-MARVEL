@@ -23,7 +23,7 @@ EVAL_MAP_NAME = None  # e.g. '4.png' to run every episode on one fixed map
 #            point, a 6 m circle revealed around each robot and one FoV scan at its heading.
 START_MODE = 'spawn'
 START_SEED = 0
-LOAD_FOLDER_NAME = 'dec_marvel'
+LOAD_FOLDER_NAME = 'dec_marvel_pretrained'
 CHECKPOINT_NAME = 'latest.pth'
 load_path = f'model/{LOAD_FOLDER_NAME}/{CHECKPOINT_NAME}'
 gifs_path = f'results/gifs/{LOAD_FOLDER_NAME}'
@@ -101,14 +101,16 @@ NUM_GPU = 0
 
 # Evaluation-time loop breaking (decision level only; the policy is untouched). When the
 # greedy waypoint would continue an A-B-A-B shuttle between two nodes, the robot takes the
-# next waypoint in the policy's own ranking instead.
+# next-best waypoint in the policy's own ranking instead, skipping both A and B.
+#   True (default): apply the rule.  False: turn it off.
 LOOP_BREAK = True
 
 # Evaluation-time yielding to observed teammates (decision level only; the policy is
 # untouched). A teammate seen in the FoV is snapped to its nearest graph node (occupancy 1
-# in the observation); when the greedy waypoint is such a node, the robot takes the next
-# waypoint in the policy's own ranking instead. Uses only the robot's own observation, so
-# no communication.
+# in the observation); when the chosen waypoint is such a node, the robot takes the
+# next-best waypoint in the policy's own ranking instead (if every candidate is such a
+# node, the choice is kept). Uses only the robot's own observation, so no communication.
+#   True: apply the rule.  False (default): turn it off.
 TEAMMATE_YIELD = False
 
 # Communication settings (same as parameter.py)

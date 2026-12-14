@@ -1,12 +1,11 @@
 # Dec-MARVEL: Decentralized Multi-Agent Exploration without Communication under Budget Constraints
 
-![arXiv](https://img.shields.io/badge/arXiv-2607.09060-b31b1b.svg)
+[![Project Page](https://img.shields.io/badge/Project-Page-blue.svg)](https://cho-jang-hyun.github.io/dec-marvel/)
+[![arXiv](https://img.shields.io/badge/arXiv-2607.09060-b31b1b.svg)](https://arxiv.org/abs/2607.09060)
 
-This repository hosts the code for our paper **[Dec-MARVEL: Decentralized Multi-Agent Exploration without Communication under Budget Constraints](https://arxiv.org/abs/2607.09060)**, accepted to IEEE Robotics and Automation Letters (RA-L). Dec-MARVEL is a decentralized extension of [MARVEL](https://arxiv.org/abs/2502.20217) (ICRA 2025).
+This repository hosts the code for our paper **[Dec-MARVEL: Decentralized Multi-Agent Exploration without Communication under Budget Constraints](https://arxiv.org/abs/2607.09060)**, accepted to IEEE Robotics and Automation Letters (RA-L). Dec-MARVEL is a decentralized and non-communication extension of [MARVEL](https://arxiv.org/abs/2502.20217) (ICRA 2025).
 
-
-
-Dec-MARVEL targets multi-robot (e.g., multi-UAV) exploration where communication is unreliable, sensing has a constrained field of view (FoV), and each robot has a finite travel budget that must cover its return to base. It is a decentralized, communication-free multi-agent reinforcement learning (MARL) policy: each robot jointly selects its next waypoint and sensing heading from its own belief map, its remaining budget, and opportunistic observations of teammates. Robots **do not communicate**. A teammate is seen only when it falls inside the robot's FoV, and a temporal trajectory encoder turns the recent trajectories of detected teammates into tokens, which are fused into the graph-attention policy. Budget features let the policy trade exploration against the remaining budget. Training follows centralized training with decentralized execution (CTDE): a critic built on the merged belief of all robots, with separate value heads before and after the map is complete, is used only at training time, and a budget curriculum tightens the budget as the success rate rises.
+<!-- Dec-MARVEL targets multi-robot (e.g., multi-UAV) exploration where communication is unreliable, sensing has a constrained field of view (FoV), and each robot has a finite travel budget that must cover its return to base. It is a decentralized, communication-free multi-agent reinforcement learning (MARL) policy: each robot jointly selects its next waypoint and sensing heading from its own belief map, its remaining budget, and opportunistic observations of teammates. Robots **do not communicate**. A teammate is seen only when it falls inside the robot's FoV, and a temporal trajectory encoder turns the recent trajectories of detected teammates into tokens, which are fused into the graph-attention policy. Budget features let the policy trade exploration against the remaining budget. Training follows centralized training with decentralized execution (CTDE): a critic built on the merged belief of all robots, with separate value heads before and after the map is complete, is used only at training time, and a budget curriculum tightens the budget as the success rate rises. -->
 
 ## Setup instructions
 
@@ -21,8 +20,8 @@ The environment was built with Python 3.11, PyTorch 2.5.1 (CUDA 12.4) and Ray.
 
 ## Evaluation
 
-1. Put a trained checkpoint at `model/dec_marvel/latest.pth`. To use a different location, change `LOAD_FOLDER_NAME` / `CHECKPOINT_NAME` in `test_parameter.py`.
-2. Set the test parameters in `test_parameter.py`, such as the budgets (`TEST_BUDGET_TIMESTEPS_LIST`), the number of episodes (`NUM_TEST`), the number of parallel workers (`NUM_META_AGENT`) and GIF saving (`SAVE_GIFS`). With `START_MODE = 'spawn'` (default), robots start on distinct grid nodes inside the map's spawn region. Their positions and headings are drawn from an RNG seeded by `(START_SEED, episode index)`, so every run of episode *k* starts identically. Each robot then scans 360° in place before exploring. `START_MODE = 'random'` restores the original MARVEL start used in training. A robot stops exploring and heads back to its start when `(1 + RETURN_SAFETY_MARGIN) × distance_to_base ≥ remaining_budget` (default margin 0.1). `LOOP_BREAK = True` (default) applies an evaluation-time rule: when the policy's greedy waypoint would continue an A-B-A-B shuttle between two nodes, the robot takes the next-best waypoint in the policy's own ranking instead. `TEAMMATE_YIELD = True` turns on an optional evaluation-time rule (off by default). When the policy's chosen waypoint is the node of a teammate currently seen in the robot's FoV, the robot takes the next-best waypoint in the policy's own ranking instead. The rule uses only the robot's own observation and leaves the network unchanged.
+1. A trained checkpoint is included at `model/dec_marvel_pretrained/latest.pth` and is loaded by default, so you can run the evaluation without training. To evaluate a model you trained yourself, set `LOAD_FOLDER_NAME = 'dec_marvel'` in `test_parameter.py` (the default output folder of `driver.py`).
+2. Set the test parameters in `test_parameter.py`, such as the budgets (`TEST_BUDGET_TIMESTEPS_LIST`), the number of episodes (`NUM_TEST`), the number of parallel workers (`NUM_META_AGENT`) and GIF saving (`SAVE_GIFS`). With `START_MODE = 'spawn'` (default), robots start on distinct grid nodes inside the map's spawn region. Their positions and headings are drawn from an RNG seeded by `(START_SEED, episode index)`, so every run of episode *k* starts identically. Each robot then scans 360° in place before exploring. `START_MODE = 'random'` restores the original MARVEL start used in training. A robot stops exploring and heads back to its start when `(1 + RETURN_SAFETY_MARGIN) × distance_to_base ≥ remaining_budget` (default margin 0.1). `LOOP_BREAK = True` (default) keeps a robot from shuttling back and forth between two nodes. `TEAMMATE_YIELD = True` (off by default) makes a robot avoid the node of a teammate it currently sees in its FoV.
 3. Adjust the test configurations (number of agents, FoV, sensor range) in `run_test()` of `test_driver.py`. The paper evaluates teams of 2, 4 and 8 robots with travel budgets of 720, 800 and 1024 m, i.e. `TEST_BUDGET_TIMESTEPS_LIST` entries 90, 100 and 128 (1 timestep = 8 m).
 4. Run:
 
@@ -116,7 +115,7 @@ This work builds on MARVEL:
 ```
 
 Authors:
-[Janghyun Cho](https://github.com/cho-jang-hyun),
-Jimmy Chiun,
-Guillaume Sartoretti,
-Changjoo Nam
+[Janghyun Cho](https://cho-jang-hyun.github.io/),
+[Jimmy Chiun](https://jimmychiun.me/),
+[Guillaume Sartoretti](https://marmotlab.org/bio.html),
+[Changjoo Nam](https://sites.google.com/site/changjoonam/)
